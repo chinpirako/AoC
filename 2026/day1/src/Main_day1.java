@@ -1,10 +1,11 @@
 void main() throws Exception {
     List<Integer> values = readFile();
     long startTime = System.nanoTime();
-    IO.println("Part one: " + partOne(values));
-    IO.println("Part two: " + partTwo(values));
+    for (String s : Arrays.asList("Part one: " + partOne(values), "Part two: " + partTwo(values))) {
+        IO.println(s);
+    }
     long stopTime = System.nanoTime();
-    IO.println("Duration : " + TimeUnit.NANOSECONDS.toMillis(stopTime - startTime));
+    IO.println("Duration : " + TimeUnit.NANOSECONDS.toMillis(stopTime - startTime) + "ms");
 }
 
 List<Integer> readFile() throws IOException {
@@ -15,13 +16,13 @@ List<Integer> readFile() throws IOException {
 }
 
 int getResult(List<Integer> values, boolean isPartOne) {
-    Comparator<Map.Entry<Integer, Long>> comparator = isPartOne ? Collections.reverseOrder(Map.Entry.comparingByValue()) : Map.Entry.comparingByValue();
+    Comparator<Long> comparator = isPartOne ? Comparator.reverseOrder() : Comparator.naturalOrder();
     return values
             .stream()
             .collect(Collectors.groupingBy(i -> i, Collectors.counting()))
             .entrySet()
             .stream()
-            .sorted(comparator)
+            .sorted(Map.Entry.comparingByValue(comparator))
             .map(Map.Entry::getKey)
             .limit(3)
             .reduce(1, (a, b) -> a * b);
